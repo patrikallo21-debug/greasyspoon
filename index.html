@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>Greasy Spoons</title>
+
+<style>
+body {
+  font-family: "Segoe UI", sans-serif;
+  background-color: #fff;
+  padding: 30px;
+  color: rgb(25, 45, 62);
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+h2 {
+  text-align: center;
+  color: rgb(224, 67, 40);
+}
+
+#task1 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 30px;
+}
+
+.word {
+  width: calc(50% - 30px);
+}
+
+@media (max-width: 600px) {
+  .word {
+    width: 100%;
+  }
+}
+
+.word button {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: none;
+  background-color: rgb(224, 67, 40);
+  color: white;
+  cursor: pointer;
+}
+
+.word button:hover {
+  background-color: rgb(32, 160, 124);
+}
+
+#generator {
+  margin-top: 50px;
+  text-align: center;
+}
+
+input {
+  padding: 6px 10px;
+  font-size: 14px;
+  border-radius: 5px;
+  border: 1px solid rgb(25, 45, 62);
+}
+
+#result {
+  margin-top: 15px;
+  font-weight: bold;
+}
+
+button.main {
+  margin-top: 10px;
+  padding: 8px 18px;
+  border-radius: 8px;
+  border: none;
+  background-color: rgb(224, 67, 40);
+  color: white;
+  cursor: pointer;
+}
+
+button.main:hover {
+  background-color: rgb(32, 160, 124);
+}
+</style>
+</head>
+
+<body>
+
+<h1>Greasy Spoons</h1>
+
+<h2>Szókincs</h2>
+<div id="task1"></div>
+
+<hr>
+
+<div id="generator">
+  <h2>Automata szógenerátor</h2>
+  <p id="prompt"></p>
+
+  <input type="text" id="answerInput" placeholder="Írd be angolul">
+  <br>
+  <button class="main" onclick="giveHint()">Hint 🔊</button>
+
+  <div id="result"></div>
+</div>
+
+<script>
+// ===== ADATOK =====
+const data = [
+  { en: "greasy spoon", hu: "tipikus brit és amerikai reggeliző" },
+  { en: "rarely appear", hu: "ritkán tűnik fel" },
+  { en: "guidebooks", hu: "útikönyvek" },
+  { en: "common", hu: "gyakori, közös" },
+  { en: "go unnoticed", hu: "észrevétlen marad" },
+  { en: "if they were removed", hu: "ha eltávolítanák őket" },
+  { en: "would be on its knees", hu: "térdre rogyna" },
+  { en: "fuel the population", hu: "táplálja a népességet" },
+  { en: "full English breakfast", hu: "a teljes angol reggeli" },
+  { en: "cutlery", hu: "evőeszköz" },
+  { en: "comes into contact", hu: "kapcsolatba lép" },
+  { en: "coat with", hu: "beborít valamivel" },
+  { en: "layer of lard", hu: "zsírréteg" },
+  { en: "a whole meal", hu: "egy egész fogás" },
+  { en: "found slightly away from the main street", hu: "némileg a főúttól távol található" },
+  { en: "wide variety of delights", hu: "ínyencségek széles választéka" },
+  { en: "plain walls", hu: "egyszínű falak" },
+  { en: "students lazing around", hu: "tanulók lustálkodnak" },
+  { en: "vinegar", hu: "ecet" },
+  { en: "people from all walks of life", hu: "emberek az élet minden területéről" },
+  { en: "stare into space", hu: "bámul a semmibe" },
+  { en: "catch up on the day's news", hu: "beéri magát a nap híreivel" },
+  { en: "recovering from the night", hu: "gyógyul az éjszakából" },
+  { en: "dangerously unhealthy", hu: "veszélyesen egészségtelen" },
+  { en: "centrepiece", hu: "központi elem" },
+  { en: "sizzling sausages", hu: "sistergő kolbászok" },
+  { en: "first thing in the morning", hu: "az első dolga reggel" },
+  { en: "fried mushrooms", hu: "rántott gomba" },
+  { en: "baked beans", hu: "főtt bab" },
+  { en: "less filling", hu: "kevésbé laktató" },
+  { en: "wide range of vegetarian sausages", hu: "vegetáriánus kolbászok széles skálája" },
+  { en: "devoted follower", hu: "elkötelezett hívő" },
+  { en: "it's the next best thing", hu: "a második legjobb dolog" }
+];
+
+// ===== SZAVAK LISTÁJA =====
+const container = document.getElementById("task1");
+
+data.forEach(item => {
+  const div = document.createElement("div");
+  div.className = "word";
+  div.innerHTML = `
+    <b>${item.en}</b> – ${item.hu}
+    <button onclick="safeSpeak('${item.en}')">🔊</button>
+  `;
+  container.appendChild(div);
+});
+
+// ===== SAFARI-BIZTOS SPEECH =====
+let utterance = new SpeechSynthesisUtterance();
+utterance.lang = "en-US";
+
+function safeSpeak(text) {
+  speechSynthesis.cancel();
+  utterance.text = text;
+  speechSynthesis.speak(utterance);
+}
+
+// ===== JÁTÉK LOGIKA =====
+let currentItem;
+
+function generate() {
+  currentItem = data[Math.floor(Math.random() * data.length)];
+  document.getElementById("prompt").innerHTML =
+    `Írd le angolul: <b>${currentItem.hu}</b>`;
+  document.getElementById("answerInput").value = "";
+  document.getElementById("result").innerText = "";
+  document.getElementById("answerInput").focus();
+}
+
+function check() {
+  const input = document.getElementById("answerInput");
+  const val = input.value.trim();
+
+  if (val.toLowerCase() === currentItem.en.toLowerCase()) {
+    document.getElementById("result").innerText = "Helyes! 🎉";
+    document.getElementById("result").style.color = "green";
+
+    // automatikus kiejtés (user action után → Safari OK)
+    safeSpeak(currentItem.en);
+
+    setTimeout(generate, 1500);
+  } else {
+    document.getElementById("result").innerHTML =
+      `Nem jó.<br>Helyes megoldás: <b>${currentItem.en}</b>`;
+    document.getElementById("result").style.color = "red";
+  }
+}
+
+function giveHint() {
+  safeSpeak(currentItem.en);
+}
+
+// ENTER lenyomás = ellenőrzés
+document.getElementById("answerInput").addEventListener("keydown", function(e) {
+  if (e.key === "Enter") {
+    check();
+  }
+});
+
+window.onload = generate;
+</script>
+
+</body>
+</html>
